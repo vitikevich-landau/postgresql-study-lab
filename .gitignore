@@ -1,0 +1,5 @@
+# Local configuration and files prepared from the release
+.env
+/data/
+/pgadmin/pgpass
+__pycache__/

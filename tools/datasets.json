@@ -1,0 +1,35 @@
+{
+  "base_url": "https://github.com/vitikevich-landau/postgresql-study-lab/releases/download/datasets-v1",
+  "datasets": [
+    {
+      "asset": "demo-20250901-3m.sql.gz",
+      "path": "data/aviation/demo-20250901-3m.sql.gz",
+      "size": 138930427,
+      "sha256": "fe341811a2f8e19765b9841accda7652ee897cbc7e7f749496d82a32e9729e9b"
+    },
+    {
+      "asset": "demo-big-20170815.sql.gz",
+      "path": "data/aviation/demo-big-20170815.sql.gz",
+      "size": 243203040,
+      "sha256": "455c0d101e12255186fef7aebb197b626a382e8dc9ecbfa54c5dd285c83e21b6"
+    },
+    {
+      "asset": "flights_bi.dump",
+      "path": "data/rogov/flights_bi.dump",
+      "size": 334776018,
+      "sha256": "005c2056aab2f4e999010db2dec2f2a7f17afe614be9d2b116300a1f0638dcea"
+    },
+    {
+      "asset": "extra_airports.copy",
+      "path": "data/rogov/extra_airports.copy",
+      "size": 571527,
+      "sha256": "5dad9b38cd09d305533d7ee0e7603a7e80fba3327ab8a4ed5868ea76ddfc8a20"
+    },
+    {
+      "asset": "flights_bi.sql",
+      "path": "data/rogov/flights_bi.sql",
+      "size": 3447,
+      "sha256": "858af6d87eee9b3ac2c227a221686de9228c6ef6e688f1db5b59a2a3bb502b1b"
+    }
+  ]
+}

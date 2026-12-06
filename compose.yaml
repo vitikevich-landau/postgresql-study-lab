@@ -1,0 +1,93 @@
+name: postgresql-study-lab
+
+x-postgres: &postgres
+  restart: unless-stopped
+  environment:
+    POSTGRES_USER: study
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-StudyDb-5839-River}
+    POSTGRES_DB: postgres
+  command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements,pg_wait_sampling"]
+  healthcheck:
+    test: ["CMD-SHELL", "test -f \"$$PGDATA/.study-lab-ready\" && pg_isready -h 127.0.0.1 -U study -d postgres"]
+    interval: 5s
+    timeout: 4s
+    retries: 12
+    start_period: 25m
+
+services:
+  prepare:
+    profiles: [tools]
+    image: python:3.13-alpine
+    command: ["python", "/lab/tools/prepare.py"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-StudyDb-5839-River}
+      LAB_DATA_BASE_URL: ${LAB_DATA_BASE_URL:-}
+    volumes:
+      - ./:/lab
+
+  sql-postgres-16:
+    <<: *postgres
+    image: sql-lab-postgres:16.2
+    build:
+      context: ./postgres
+      args:
+        POSTGRES_VERSION: "16.2"
+    ports:
+      - "127.0.0.1:${LAB_PG16_PORT:-55416}:5432"
+    volumes:
+      - pg16-data:/var/lib/postgresql/data
+      - ./data/aviation:/book-data/aviation:ro
+      - ./data/rogov:/book-data/rogov:ro
+      - ./init/20-aviation.sh:/docker-entrypoint-initdb.d/20-aviation.sh:ro
+      - ./init/40-profiling.sql:/docker-entrypoint-initdb.d/40-profiling.sql:ro
+      - ./init/99-ready.sh:/docker-entrypoint-initdb.d/99-ready.sh:ro
+
+  sql-postgres-18:
+    <<: *postgres
+    image: sql-lab-postgres:18.3
+    build:
+      context: ./postgres
+      args:
+        POSTGRES_VERSION: "18.3"
+    ports:
+      - "127.0.0.1:${LAB_PG18_PORT:-55418}:5432"
+    volumes:
+      - pg18-data:/var/lib/postgresql
+      - ./data/aviation:/book-data/aviation:ro
+      - ./data/rogov:/book-data/rogov:ro
+      - ./init/20-aviation.sh:/docker-entrypoint-initdb.d/20-aviation.sh:ro
+      - ./init/30-book-samples.sql:/docker-entrypoint-initdb.d/30-book-samples.sql:ro
+      - ./init/40-profiling.sql:/docker-entrypoint-initdb.d/40-profiling.sql:ro
+      - ./init/99-ready.sh:/docker-entrypoint-initdb.d/99-ready.sh:ro
+
+  sql-pgadmin:
+    image: dpage/pgadmin4:9.19
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-study@example.org}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-PgAdmin-7516-Maple}
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGPASS_FILE: /lab/pgpass
+    ports:
+      - "127.0.0.1:${LAB_PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - ./pgadmin/pgpass:/lab/pgpass:ro
+    healthcheck:
+      test: ["CMD", "/venv/bin/python3", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1/misc/ping', timeout=3).read() == b'PING'"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 3m
+
+volumes:
+  pg16-data:
+  pg18-data:
+  pgadmin-data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${LAB_NETWORK_SUBNET:-10.253.174.16/28}
