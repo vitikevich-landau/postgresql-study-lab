@@ -3,6 +3,6 @@ Type=Application
 Name=PostgreSQL Study Lab
 Name[ru]=Запустить стенд PostgreSQL
 TryExec=bash
-Exec=bash -c "exec bash \\"\\$(dirname -- \\"\\$1\\")/start-lab.sh\\"" bash %k
+Exec=bash -c "exec bash \\"\\$(dirname -- \\"\\$(realpath -- \\"\\$1\\")\\")/start-lab.sh\\"" bash %k
 Icon=utilities-terminal
 Terminal=true
